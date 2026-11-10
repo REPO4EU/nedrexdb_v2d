@@ -24,7 +24,8 @@ class _Config:
             if "version_type" in self.data.keys():
                 logger.info("Pulling configuration from defaults if necessary...")
                 vt = self.data["version_type"]
-                defaults_dict = {'api': {'mode': f'{vt}',
+                defaults_dict = {'api': {'network': 'nedrexdb_default',
+                                         'mode': f'{vt}',
                                          'status': 'live',
                                          'base': f'/{vt}',
                                          'rate_limiting_enabled': False,
@@ -79,7 +80,9 @@ class _Config:
                                  'embeddings': {'server_base': "",
                                                 'model': "snowflake-arctic-embed2:latest",
                                                 'path': "embeddings",
-                                                'api_key': None},
+                                                'api_key': None,
+                                                'openwebui': False,
+                                                'embedding_dependencies': []},
                                  'db': {'version': f'{vt}',
                                         'neo4j_image': "ghcr.io/repotrial/nedrexdb_v2d-neo4j:prod",
                                         'mongo_image': 'mongo:4.4.10',
@@ -93,6 +96,7 @@ class _Config:
                                                 'neo4j_http_port': 7478 if vt == "licensed" else 6478,
                                                 'neo4j_bolt_port': 7688 if vt == "licensed" else 6688,
                                                 'neo4j_name': f'{vt}_nedrex_dev_neo4j',
+                                                'neo4j_memory_max': '8G',
                                                 'container_name': f'{vt}_nedrex_dev',
                                                 'express_container_name': f'{vt}_nedrex_dev_express'},
                                         'live': {'mongo_port': 27018 if vt == "licensed" else 26018,
@@ -103,6 +107,7 @@ class _Config:
                                                  'neo4j_bolt_port': 7689 if vt == "licensed" else 6689,
                                                  'neo4j_bolt_port_internal': 7687,
                                                  'neo4j_name': f'{vt}_nedrex_live_neo4j',
+                                                 'neo4j_memory_max': '8G',
                                                  'container_name': f'{vt}_nedrex_live',
                                                  'express_container_name': f'{vt}_nedrex_live_express'}}}
 
