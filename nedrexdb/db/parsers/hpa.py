@@ -106,7 +106,10 @@ def get_tissue(tissue):
     if not tissue_ont:
         return None
     uberon_ids = [
-        f"uberon.{identifier.split(':')[1]}" for identifier in tissue_ont.split(",") if identifier.startswith("UBERON")
+        # HPA uses both "UBERON:0001981" and "UBERON_0001981"
+        f"uberon.{identifier.replace('_', ':', 1).split(':')[1]}"
+        for identifier in tissue_ont.split(",")
+        if identifier.startswith("UBERON")
     ]
 
     return uberon_ids
