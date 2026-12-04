@@ -453,7 +453,24 @@ class _NeDRexBaseInstance(_NeDRexInstance):
             mount["Name"] for mount in mounts if mount["Type"] == "volume" and mount["Destination"] in volumes_to_remove
         ]
 
-        self.mongo_container.remove(force=True)
+        # Stop gracefully first: a force-remove (SIGKILL) of a large Mongo instance can take longer
+        # than Docker waits for the exit event, which makes the removal fail with an APIError.
+        try:
+            self.mongo_container.stop(timeout=120)
+        except APIError as e:
+            logger.warning(f"Graceful stop of {self.mongo_container.name} failed: {e}")
+
+        for attempt in range(5):
+            try:
+                self.mongo_container.remove(force=True)
+                break
+            except NotFound:
+                break
+            except APIError as e:
+                logger.warning(f"Removing {self.mongo_container.name} failed (attempt {attempt + 1}/5): {e}")
+                time.sleep(10)
+        else:
+            raise RuntimeError(f"Could not remove container {self.mongo_container.name}")
 
         for vol_name in volumes_to_remove:
             _client.volumes.get(vol_name).remove(force=True)
